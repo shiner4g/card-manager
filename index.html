@@ -764,7 +764,7 @@
         const tr = document.createElement('tr');
         if (card.id === state.detailCardId) tr.classList.add('selected');
         tr.innerHTML = `
-          <td class="card-name" style="width:128px;max-width:128px;overflow:hidden;white-space:nowrap;color:${nameColor};font-weight:700;">${escapeHtml(card.name)}${card.cardLast4 ? `<span style="margin-left:4px;font-size:inherit;font-weight:400;color:#94a3b8;">${escapeHtml(card.cardLast4)}</span>` : ''}</td>
+          <td class="card-name" style="width:128px;max-width:128px;overflow:hidden;white-space:nowrap;color:${nameColor};font-weight:700;">${escapeHtml(card.name)}${card.cardLast4 ? `<span style="margin-left:4px;font-size:inherit;font-weight:400;color:#475569;">${escapeHtml(card.cardLast4)}</span>` : ''}</td>
           <td class="right">${toMan(card.baseAmount)}</td>
           <td class="right">${toMan(card.spendAmount)}</td>
           <td class="right"><strong>${toMan(total)}</strong></td>
