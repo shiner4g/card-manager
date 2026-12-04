@@ -434,6 +434,10 @@
           <input id="modalName" type="text" maxlength="5" />
         </div>
         <div class="field">
+          <label for="modalLast4">카드번호 뒤 4자리</label>
+          <input id="modalLast4" type="text" inputmode="numeric" maxlength="4" placeholder="예: 1234" />
+        </div>
+        <div class="field">
           <label for="modalBase">기본실적 (원)</label>
           <input id="modalBase" type="number" />
         </div>
@@ -621,6 +625,7 @@
       return {
         id: card.id || crypto.randomUUID(),
         name: card.name || '이름없음 카드',
+        cardLast4: String(card.cardLast4 || '').replace(/\D/g, '').slice(0, 4),
         baseAmount: hasBaseAmount ? fallbackBase : calculatedBase,
         baseItems,
         spendAmount: Number(card.spendAmount) || 0,
@@ -759,7 +764,7 @@
         const tr = document.createElement('tr');
         if (card.id === state.detailCardId) tr.classList.add('selected');
         tr.innerHTML = `
-          <td class="card-name" style="width:92px;max-width:92px;overflow:hidden;white-space:nowrap;color:${nameColor};font-weight:700;">${escapeHtml(card.name)}</td>
+          <td class="card-name" style="width:112px;max-width:112px;overflow:hidden;white-space:nowrap;color:${nameColor};font-weight:700;">${escapeHtml(card.name)}${card.cardLast4 ? `<span style="margin-left:3px;font-size:10px;font-weight:400;color:#94a3b8;">${escapeHtml(card.cardLast4)}</span>` : ''}</td>
           <td class="right">${toMan(card.baseAmount)}</td>
           <td class="right">${toMan(card.spendAmount)}</td>
           <td class="right"><strong>${toMan(total)}</strong></td>
@@ -891,6 +896,7 @@
       state.editingCardId = editingCard ? editingCard.id : null;
       $('modalTitle').textContent = editingCard ? '카드 수정' : '카드 등록';
       $('modalName').value = editingCard?.name || '';
+      $('modalLast4').value = editingCard?.cardLast4 || '';
       $('modalBase').value = editingCard?.baseAmount || 0;
       $('modalTarget').value = editingCard?.targetAmount || 0;
       $('modalSpend').value = editingCard?.spendAmount || 0;
@@ -915,11 +921,18 @@
         return;
       }
 
+      const last4 = $('modalLast4').value.trim();
+      if (last4 && !/^\d{4}$/.test(last4)) {
+        alert('카드번호 뒤 4자리는 숫자 4자리로 입력해 주세요.');
+        return;
+      }
+
       const previousCard = getCardById(state.editingCardId);
       const isNaver = name === '네이버';
       const card = normalizeCard({
         id: state.editingCardId || crypto.randomUUID(),
         name,
+        cardLast4: last4,
         baseAmount: Number($('modalBase').value) || 0,
         baseItems: previousCard ? previousCard.baseItems : [],
         spendAmount: Number($('modalSpend').value) || 0,
@@ -1149,6 +1162,9 @@
           $('modalName').value = $('modalName').value.slice(0, 5);
         }
         toggleModalNaverField();
+      });
+      $('modalLast4').addEventListener('input', () => {
+        $('modalLast4').value = $('modalLast4').value.replace(/\D/g, '').slice(0, 4);
       });
       $('applyUsageBtn').addEventListener('click', applyUsage);
 
